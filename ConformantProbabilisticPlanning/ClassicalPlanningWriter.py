@@ -148,12 +148,17 @@ def write_classical_domain_file_by_hitting_set(problem, domain_file_path, contex
                 res_effect += '(and (not ' + precondition.get_superfd_predicate() + ')) '
                 res_effect += '(not (valid ?int))))\n'
             else:
+                # A mixed precondition also has shared literals, independent of the tag.
+                for predicate in all_projected_problems.constant_problem.precondition[action.name]:
+                    res_effect += '            (forall (?int - inter)(when'
+                    res_effect += '(and (not ' + predicate.get_superfd_predicate() + ')) '
+                    res_effect += '(not (valid ?int))))\n'
+
                 added_index = set()
 
                 for iter_index in range(len(merged_problems)):
                     merged_problem = merged_problems[iter_index]
                     used_projected_problems = merged_problem.used_projected_problems
-                    constant_precondition = merged_problem.constant_problem.precondition[action.name]
                     for case_index in range(len(used_projected_problems)):
                         problem_index = used_projected_problems[case_index]
                         projected_precondition = all_projected_problems.all_projected_problems[problem_index].precondition[action.name]
@@ -163,7 +168,7 @@ def write_classical_domain_file_by_hitting_set(problem, domain_file_path, contex
                         if int_index not in added_index:
                             res_precondition = '(and '
                             for predicate in projected_precondition:
-                                res_precondition += '( ' + predicate.predicate + ' ' + ' '.join(predicate.args) + ' int' +str(int_index) + ') '
+                                res_precondition += predicate.get_separated_classical_problem_predicate(int_index)
                             res_precondition += ')'
                             res_effect += '            (when'
                             res_effect += '(and (not ' + res_precondition + ')) '
@@ -376,11 +381,16 @@ def write_classical_domain_file(problem, domain_file_path, merged_problems, cont
                 res_effect += '(and (not ' + precondition.get_superfd_predicate() + ')) '
                 res_effect += '(not (valid ?int))))\n'
             else:
+                # A mixed precondition also has shared literals, independent of the tag.
+                for predicate in all_projected_problems.constant_problem.precondition[action.name]:
+                    res_effect += '            (forall (?int - inter)(when'
+                    res_effect += '(and (not ' + predicate.get_superfd_predicate() + ')) '
+                    res_effect += '(not (valid ?int))))\n'
+
                 added_index = set()
                 for iter_index in range(len(merged_problems)):
                     merged_problem = merged_problems[iter_index]
                     used_projected_problems = merged_problem.used_projected_problems
-                    constant_precondition = merged_problem.constant_problem.precondition[action.name]
                     for case_index in range(len(used_projected_problems)):
                         problem_index = used_projected_problems[case_index]
                         projected_precondition = all_projected_problems.all_projected_problems[problem_index].precondition[action.name]
@@ -390,7 +400,7 @@ def write_classical_domain_file(problem, domain_file_path, merged_problems, cont
                         if int_index not in added_index:
                             res_precondition = '(and '
                             for predicate in projected_precondition:
-                                res_precondition += '( ' + predicate.predicate + ' ' + ' '.join(predicate.args) + ' int' +str(int_index) + ') '
+                                res_precondition += predicate.get_separated_classical_problem_predicate(int_index)
                             res_precondition += ')'
                             res_effect += '            (when'
                             res_effect += '(and (not ' + res_precondition + ')) '
